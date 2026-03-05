@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduControl - Windows 11 Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="h-screen overflow-hidden flex">
+
+    <div id="login-screen" class="fixed inset-0 z-[100] flex items-center justify-center bg-[#f3f3f3]">
+        <div class="win-card p-10 w-full max-w-sm text-center space-y-6 shadow-2xl login-card">
+            <div class="w-16 h-16 bg-blue-600 rounded-2xl mx-auto flex items-center justify-center text-white shadow-lg shadow-blue-200">
+                <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 11c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+            </div>
+            <div>
+                <h2 class="text-2xl font-black text-gray-800">EduControl</h2>
+                <p class="text-xs text-gray-400 font-bold uppercase tracking-widest mt-1">Inicio de Sesión</p>
+            </div>
+            <div class="space-y-3">
+                <input type="text" id="user-input" placeholder="Usuario (ej. nelson)" class="win-search-input py-3">
+                <input type="password" id="pass-input" placeholder="Contraseña" class="win-search-input py-3">
+            </div>
+            <button onclick="handleLogin()" class="btn-primary w-full py-3 rounded-xl font-bold text-sm uppercase tracking-wider">Entrar al Sistema</button>
+        </div>
+    </div>
+
+    <aside id="sidebar" class="w-64 glass-panel flex-col z-20 hidden">
+        <div class="p-8 flex items-center space-x-3 mb-4">
+            <div class="w-9 h-9 bg-blue-600 rounded-xl flex items-center justify-center text-white shadow-lg shadow-blue-200">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5"/></svg>
+            </div>
+            <span class="text-xl font-extrabold tracking-tight text-gray-800">EduControl</span>
+        </div>
+
+        <nav class="flex-1 px-3 space-y-1">
+            <button onclick="switchTab('inicio')" id="btn-inicio" class="sidebar-item active w-full flex items-center px-4 py-3 text-sm font-semibold rounded-lg">
+                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                Inicio
+            </button>
+            <button onclick="switchTab('docentes')" id="btn-docentes" class="sidebar-item w-full flex items-center px-4 py-3 text-sm font-semibold rounded-lg admin-only">
+                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                Docentes
+            </button>
+            <button onclick="switchTab('asignacion')" id="btn-asignacion" class="sidebar-item w-full flex items-center px-4 py-3 text-sm font-semibold rounded-lg admin-only">
+                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                Asignación
+            </button>
+            <button onclick="switchTab('calificaciones')" id="btn-calificaciones" class="sidebar-item w-full flex items-center px-4 py-3 text-sm font-semibold rounded-lg">
+                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                Calificaciones
+            </button>
+            <button onclick="switchTab('asistencia')" id="btn-asistencia" class="sidebar-item w-full flex items-center px-4 py-3 text-sm font-semibold rounded-lg">
+                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                Asistencia
+            </button>
+            <div class="pt-6 pb-2 px-6 admin-only"><span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Avanzado</span></div>
+            <button onclick="switchTab('sistema')" id="btn-sistema" class="sidebar-item w-full flex items-center px-4 py-3 text-sm font-semibold rounded-lg admin-only">
+                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                Sistema
+            </button>
+        </nav>
+
+        <div class="p-4 border-t border-gray-100">
+            <button onclick="logout()" class="w-full flex items-center px-4 py-3 text-sm font-semibold text-red-500 rounded-lg hover:bg-red-50 transition-all">
+                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                Cerrar sesión
+            </button>
+        </div>
+    </aside>
+
+    <div id="main-content" class="flex-1 hidden flex-col h-full relative overflow-hidden">
+        
+        <header class="h-14 bg-white/70 backdrop-blur-md border-b border-gray-200 flex items-center justify-between px-10 shrink-0 z-30">
+            <div class="flex items-center space-x-8 flex-1">
+                <h1 id="header-title" class="text-sm font-bold text-gray-800 tracking-tight shrink-0">Centro Estadístico</h1>
+                
+                <div class="search-container w-full max-w-sm">
+                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    </span>
+                    <input type="text" placeholder="Buscar alumnos, grupos o reportes..." class="win-search-input pl-10! py-1.5 text-xs">
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-4 relative">
+                <button onclick="toggleNotifications(event)" class="relative p-2 text-gray-500 hover:bg-gray-100 rounded-lg transition-all notification-btn">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
+                    <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-blue-600 rounded-full border-2 border-white alert-dot"></span>
+                </button>
+
+                <div id="notification-flyout" class="win-flyout hidden absolute top-full right-0 mt-2 w-72 p-5 z-50">
+                    <div class="flex justify-between items-center mb-3 pb-2 border-b border-gray-100">
+                        <h4 class="text-xs font-bold text-gray-800">Alertas del Sistema</h4>
+                        <span class="text-[10px] text-blue-600 font-bold">1 Nueva</span>
+                    </div>
+                    <div class="flex items-start space-x-3 text-red-600 bg-red-50 p-3 rounded-lg border border-red-100">
+                        <svg class="w-8 h-8 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                        <div>
+                            <p class="text-xs font-bold">Atención Requerida</p>
+                            <p class="text-[11px] font-medium mt-1">La fecha de facturación del servidor se acerca. Por favor, revise el panel de pagos.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center space-x-2.5 pl-4 border-l border-gray-100">
+                    <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-[10px] font-bold text-blue-700 shadow-inner" id="user-initials">A</div>
+                    <div class="flex flex-col">
+                        <span id="user-name-display" class="text-xs font-bold text-gray-700">Nelson Contreras</span>
+                        <span id="user-role-badge" class="text-[9px] font-black text-blue-600 uppercase tracking-wider">Administrador</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main id="content-container" class="flex-1 overflow-y-auto px-10 pt-8 pb-10 page-enter relative">
+            
+            <div id="view-inicio" class="view-section space-y-6">
+                <div class="grid grid-cols-1 xl:grid-cols-4 gap-6 items-start">
+                    
+                    <div class="xl:col-span-3 win-card p-6 h-[420px] flex flex-col relative overflow-visible">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h3 class="text-2xl font-extrabold text-gray-900 tracking-tight">Asistencia Anual</h3>
+                                <p id="chart-subtitle" class="text-[11px] text-gray-400 font-semibold mt-0.5">Institución Completa • Semestre Completo</p>
+                            </div>
+                            
+                            <div class="relative">
+                                <button onclick="toggleDateMenu(event)" class="px-3 py-2 bg-white border border-gray-200 hover:bg-gray-50 rounded-lg text-[11px] font-bold text-gray-700 shadow-sm flex items-center uppercase tracking-wider transition-all date-filter-btn">
+                                    <svg class="w-4 h-4 mr-2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                    Filtrar Fecha
+                                </button>
+                                
+                                <div id="date-filter-options" class="win-flyout hidden absolute top-full right-0 mt-2 w-[340px] p-5 z-50">
+                                    <div class="flex justify-between items-center mb-3 pb-2 border-b border-gray-100">
+                                        <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest">Seleccionar Semana</p>
+                                        <button onclick="selectFilterWeek('Semestre Completo')" class="text-[10px] font-bold text-blue-600 hover:underline">Ver Todo</button>
+                                    </div>
+                                    <div id="date-grid-container" class="grid grid-cols-4 gap-2"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex-1 relative min-h-[180px]">
+                            <canvas id="attendanceChart"></canvas>
+                        </div>
+                        
+                        <div class="mt-4 pt-4 border-t border-gray-100 flex items-center justify-between">
+                            <div class="flex space-x-12">
+                                <div><p class="text-[9px] text-gray-400 font-black uppercase tracking-widest mb-1">Métrica Actual</p><p id="main-stat-value" class="text-2xl font-black text-blue-800">90.2%</p></div>
+                                <div><p class="text-[9px] text-gray-400 font-black uppercase tracking-widest mb-1">Evolución Mensual</p><p class="text-base font-bold text-green-600 flex items-center">+1.2%</p></div>
+                            </div>
+
+                            <div class="relative">
+                                <button onclick="toggleFilterMenu(event)" class="btn-primary px-4 py-2 rounded-lg text-[11px] font-bold shadow-md flex items-center uppercase tracking-wider filter-btn">
+                                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
+                                    Filtrar Grupo
+                                </button>
+                                
+                                <div id="filter-options" class="win-flyout hidden absolute bottom-full right-0 mb-3 w-[500px] p-6 z-40 max-h-[300px] overflow-y-auto">
+                                    <div class="flex justify-between items-center mb-4 border-b border-gray-100 pb-2 sticky top-0 bg-white/95 backdrop-blur-sm z-10">
+                                        <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest">Seleccionar Grupo de Aula</p>
+                                        <button onclick="selectFilterGroup('Institución Completa')" class="text-[10px] font-bold text-blue-600 hover:underline">Restablecer Todo</button>
+                                    </div>
+                                    <div id="filter-grid-container" class="grid grid-cols-3 gap-6"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="win-card p-6 h-[420px] flex flex-col">
+                        <h3 class="font-bold text-gray-800 text-sm flex items-center border-b border-gray-100 pb-3 mb-4">
+                            <svg class="w-5 h-5 mr-3 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg> 
+                            Información Institucional
+                        </h3>
+                        <div class="space-y-4 flex-1">
+                            <div><p class="text-[9px] text-gray-400 font-bold uppercase tracking-wider mb-1">Responsable</p><p class="text-sm font-bold text-gray-800">Dirección General</p></div>
+                            <div><p class="text-[9px] text-gray-400 font-bold uppercase tracking-wider mb-1">Población</p><p class="text-sm font-bold text-gray-800">840 alumnos</p></div>
+                            <div><p class="text-[9px] text-gray-400 font-bold uppercase tracking-wider mb-1">Promedio Gral</p><p class="text-sm font-bold text-blue-600">8.6</p></div>
+                            <div><p class="text-[9px] text-gray-400 font-bold uppercase tracking-wider mb-1">Asistencia Media</p><p class="text-sm font-bold text-green-600">90.2%</p></div>
+                        </div>
+                        <div class="mt-auto pt-4 border-t border-gray-100 text-center">
+                            <p class="text-[9px] text-gray-300 font-semibold italic">Sincronizado: Justo ahora</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-asignacion" class="view-section hidden flex-col h-full space-y-6">
+                
+                <div class="flex items-center space-x-2 text-xs font-bold text-gray-400 bg-white px-5 py-3 rounded-xl border border-gray-100 w-max shadow-sm">
+                    <button onclick="renderAsignacionNivel1()" class="hover:text-blue-600 transition-colors uppercase tracking-widest">Semestres Vigentes</button>
+                    
+                    <span id="bc-sep-1" class="hidden">
+                        <svg class="w-4 h-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                    </span>
+                    <button id="bc-sem" onclick="renderAsignacionNivel2(currentSem)" class="hidden hover:text-blue-600 transition-colors uppercase tracking-widest"></button>
+                    
+                    <span id="bc-sep-2" class="hidden">
+                        <svg class="w-4 h-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                    </span>
+                    <span id="bc-grp" class="hidden text-gray-800 uppercase tracking-widest"></span>
+                </div>
+
+                <div id="asignacion-nivel-1" class="grid grid-cols-1 md:grid-cols-3 gap-8"></div>
+                <div id="asignacion-nivel-2" class="hidden grid grid-cols-2 md:grid-cols-4 gap-6"></div>
+                
+                <div id="asignacion-nivel-3" class="hidden win-card overflow-hidden flex flex-col">
+                    <div class="p-6 bg-gray-50 border-b border-gray-100 flex justify-between items-center">
+                        <div>
+                            <h3 id="group-title" class="text-xl font-black text-gray-900">Grupo 101</h3>
+                            <p class="text-[11px] font-bold text-gray-400 uppercase tracking-widest">Asignación de carga académica</p>
+                        </div>
+                        
+                        <button id="btn-save-asignacion" onclick="saveAsignacion()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-lg text-[11px] font-bold uppercase tracking-widest shadow-md transition-all duration-300 flex items-center">
+                            <svg id="save-icon-normal" class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
+                            <svg id="save-icon-success" class="w-4 h-4 mr-2 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            <span id="save-btn-text">Guardar Cambios</span>
+                        </button>
+                    </div>
+                    
+                    <div id="subjects-list" class="flex flex-col">
+                        </div>
+                </div>
+
+            </div>
+
+        </main>
+    </div>
+
+    <div id="system-toast" class="fixed bottom-10 right-10 bg-gray-900 text-white px-8 py-5 rounded-2xl shadow-2xl hidden animate-in slide-in-from-right duration-300 z-[100] items-center space-x-4">
+        <svg class="w-6 h-6 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        <p id="toast-message" class="text-sm font-bold tracking-tight"></p>
+    </div>
+
+    <script src="main.js"></script>
+</body>
+</html>

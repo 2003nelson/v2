@@ -1,0 +1,317 @@
+/* =========================================
+   1. VARIABLES Y BASE
+   ========================================= */
+:root {
+    --win-bg: #f3f3f3;
+    --win-card: #ffffff;
+    --win-accent: #0067c0;
+    --win-border: rgba(0, 0, 0, 0.08);
+    --win-sidebar: rgba(255, 255, 255, 0.8);
+    --text-main: #1c1c1c;
+    --text-sec: #616161;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--win-bg);
+    color: var(--text-main);
+    -webkit-font-smoothing: antialiased;
+}
+
+/* =========================================
+   2. BARRAS DE DESPLAZAMIENTO (SCROLLBARS)
+   ========================================= */
+/* Ocultar scrollbar global para el contenedor principal */
+.overflow-y-auto { 
+    scrollbar-width: none; 
+}
+.overflow-y-auto::-webkit-scrollbar { 
+    display: none; 
+}
+
+/* Scrollbar personalizada para los menús desplegables (Flyouts) */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #ccc; border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: #999; }
+
+/* =========================================
+   3. SIDEBAR Y PANELES MICA (Glassmorphism)
+   ========================================= */
+.glass-panel {
+    background: var(--win-sidebar);
+    backdrop-filter: blur(25px);
+    border-right: 1px solid var(--win-border);
+}
+
+.sidebar-item {
+    position: relative;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    color: var(--text-sec);
+    margin: 2px 12px;
+    border-radius: 8px;
+}
+
+.sidebar-item:hover {
+    background-color: rgba(255, 255, 255, 0.6);
+    color: var(--text-main);
+}
+
+.sidebar-item.active {
+    background-color: white;
+    color: var(--win-accent);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+
+.sidebar-item.active::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 25%;
+    height: 50%;
+    width: 3px;
+    background-color: var(--win-accent);
+    border-radius: 0 4px 4px 0;
+}
+
+/* =========================================
+   4. TARJETAS Y BOTONES (Estilo Win 11)
+   ========================================= */
+.win-card {
+    background: var(--win-card);
+    border: 1px solid var(--win-border);
+    border-radius: 12px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.win-card:not(.no-hover):hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(0,0,0,0.08);
+    border-color: rgba(0, 103, 192, 0.2);
+}
+
+.btn-primary {
+    background-color: var(--win-accent);
+    color: white;
+    border: none;
+    transition: all 0.2s;
+    cursor: pointer;
+}
+
+.btn-primary:hover {
+    opacity: 0.95;
+    transform: scale(1.02);
+}
+
+.btn-primary:active {
+    transform: scale(0.98);
+}
+
+/* =========================================
+   5. BÚSQUEDA Y MENÚS FLOTANTES (FLYOUTS)
+   ========================================= */
+.search-container {
+    position: relative;
+    width: 100%;
+    max-width: 400px;
+}
+
+.win-search-input {
+    width: 100%;
+    padding: 6px 12px 6px 36px;
+    font-size: 13px;
+    background: rgba(249, 249, 249, 0.7);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-bottom: 2px solid rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+    transition: all 0.2s;
+    outline: none;
+    color: var(--text-main);
+}
+
+.win-search-input:focus {
+    background: #fff;
+    border-bottom-color: var(--win-accent);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+}
+
+/* Sugerencias de búsqueda (De tu código original) */
+#search-results {
+    position: absolute;
+    top: 110%;
+    left: 0;
+    right: 0;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    border: 1px solid var(--win-border);
+    z-index: 1000;
+    overflow: hidden;
+    display: none;
+}
+
+.search-result-item {
+    padding: 12px 16px;
+    cursor: pointer;
+    transition: background 0.2s;
+    display: flex;
+    align-items: center;
+    font-size: 13px;
+}
+
+.search-result-item:hover {
+    background: #f0f7ff;
+}
+
+/* Flyouts (Para notificaciones, filtros de fecha y grupo) */
+.win-flyout {
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--win-border);
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+    animation: flyoutFadeIn 0.2s ease-out;
+}
+
+/* =========================================
+   6. VISTAS ESPECÍFICAS (SISTEMA, BARRAS)
+   ========================================= */
+/* Ajustes de sistema (De tu código original) */
+.setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px;
+    border-radius: 10px;
+    background: #ffffff;
+    border: 1px solid rgba(0,0,0,0.05);
+    margin-bottom: 8px;
+    transition: background 0.2s;
+}
+
+.setting-row:hover {
+    background: #f9f9f9;
+}
+
+/* Barras de progreso (De tu código original para calificaciones) */
+.progress-bar-container {
+    height: 4px;
+    background: #e5e5e5;
+    border-radius: 2px;
+    overflow: hidden;
+    width: 100%;
+}
+
+.progress-bar-fill {
+    height: 100%;
+    background: var(--win-accent);
+    transition: width 0.5s ease-in-out;
+}
+
+/* =========================================
+   7. ANIMACIONES Y TRANSICIONES
+   ========================================= */
+/* Entrada de vistas de página */
+.page-enter {
+    animation: slideUp 0.5s cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Animación de Login */
+.login-card {
+    animation: loginFade 0.6s cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+
+@keyframes loginFade {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+/* Animación de Flyouts */
+@keyframes flyoutFadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* =========================================
+   8. CLASES DE UTILIDAD (UTILITIES)
+   ========================================= */
+/* Restricción visual de roles (Ocultar botones si es Docente) */
+.admin-only.hidden-role {
+    display: none !important;
+}
+
+/* Forzar padding en inputs con iconos */
+.pl-10\! {
+    padding-left: 2.5rem !important;
+}
+
+/* =========================================
+   ANIMACIONES CREATIVAS PARA ASIGNACIÓN
+   ========================================= */
+
+/* Efecto 3D para Semestres */
+.semester-card {
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    border: 2px solid transparent;
+}
+
+.semester-card:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 20px 40px rgba(0, 103, 192, 0.12);
+    border-color: rgba(0, 103, 192, 0.3);
+}
+
+.semester-card .icon-container {
+    transition: all 0.4s ease;
+}
+
+.semester-card:hover .icon-container {
+    transform: scale(1.1) rotate(8deg);
+    background-color: var(--win-accent);
+    color: white;
+}
+
+/* Efecto para los grupos */
+.group-card {
+    transition: all 0.2s ease;
+    border: 1px solid var(--win-border);
+}
+
+.group-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+    background-color: #f8fbff;
+    border-color: #b3d4ff;
+}
+
+/* Animación de entrada de niveles */
+.fade-in-up {
+    animation: fadeInUp 0.4s cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Animación del Toast de guardado */
+.slide-in-from-right {
+    animation: slideInRight 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes slideInRight {
+    from { opacity: 0; transform: translateX(50px); }
+    to { opacity: 1; transform: translateX(0); }
+}
